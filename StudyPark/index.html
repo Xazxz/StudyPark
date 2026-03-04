@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="StudyPark – Generator soal dari PDF berbasis AI. Belajar lebih cerdas dengan antarmuka liquid glass." />
+    <title>StudyPark — Belajar Lebih Cerdas</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+    <!-- PDF.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- Three.js Canvas Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Noise overlay -->
+    <div class="noise-overlay"></div>
+
+    <!-- ============ SCREEN: LANDING ============ -->
+    <div class="screen active" id="screen-landing">
+        <div class="landing-container">
+            <div class="logo-wrap">
+                <div class="logo-icon">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                        <circle cx="24" cy="24" r="23" stroke="url(#logoGrad)" stroke-width="2" />
+                        <path d="M14 16h20M14 22h14M14 28h18M14 34h10" stroke="url(#logoGrad)" stroke-width="2.5"
+                            stroke-linecap="round" />
+                        <circle cx="36" cy="30" r="7" fill="url(#logoGrad2)" opacity="0.9" />
+                        <path d="M33 30l2 2 4-4" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#7DF3C8" />
+                                <stop offset="1" stop-color="#5B7FFF" />
+                            </linearGradient>
+                            <linearGradient id="logoGrad2" x1="29" y1="23" x2="43" y2="37"
+                                gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#7DF3C8" />
+                                <stop offset="1" stop-color="#5B7FFF" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-name">StudyPark</span>
+                    <span class="logo-tagline">// belajar_ jadi_gampang</span>
+                </div>
+            </div>
+
+            <div class="hero-section">
+                <h1 class="hero-title">
+                    <span class="line1">Ubah</span>
+                    <span class="line2 gradient-text">PDF jadi quiz</span>
+                    <span class="line3">dalam hitungan detik_</span>
+                </h1>
+                <p class="hero-sub">Upload materi pelajaran kamu. Soal langsung jadi.<br>Support semua bahasa. No cloud.
+                    No limit.</p>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="glass-card upload-zone" id="upload-zone">
+                <div class="upload-inner" id="upload-inner">
+                    <div class="upload-icon">
+                        <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+                            <circle cx="26" cy="26" r="25" stroke="rgba(125,243,200,0.4)" stroke-width="1.5"
+                                stroke-dasharray="4 3" />
+                            <path d="M26 34V18M26 18l-7 7M26 18l7 7" stroke="#7DF3C8" stroke-width="2.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M16 36h20" stroke="#7DF3C8" stroke-width="2" stroke-linecap="round"
+                                opacity="0.6" />
+                        </svg>
+                    </div>
+                    <p class="upload-main">Drop PDF kamu di sini</p>
+                    <p class="upload-sub">atau <label for="pdf-input" class="upload-link">pilih file</label></p>
+                    <p class="upload-hint">// support .pdf • semua bahasa • semua ukuran</p>
+                </div>
+                <input type="file" id="pdf-input" accept=".pdf" hidden />
+                <div class="upload-progress" id="upload-progress">
+                    <div class="progress-bar-wrap">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                    <span class="progress-label" id="progress-label">Membaca PDF…</span>
+                </div>
+            </div>
+
+            <!-- Settings Row -->
+            <div class="settings-row glass-card-sm">
+                <div class="setting-item">
+                    <label class="setting-label">// jumlah soal</label>
+                    <div class="stepper">
+                        <button class="stepper-btn" id="q-minus" aria-label="decrease">−</button>
+                        <span class="stepper-val" id="q-count">10</span>
+                        <button class="stepper-btn" id="q-plus" aria-label="increase">+</button>
+                    </div>
+                </div>
+                <div class="setting-divider"></div>
+                <div class="setting-item">
+                    <label class="setting-label">// tipe soal</label>
+                    <div class="toggle-group" id="q-type-group">
+                        <button class="toggle-btn active" data-type="multiple">Pilihan Ganda</button>
+                        <button class="toggle-btn" data-type="open">Esai</button>
+                        <button class="toggle-btn" data-type="truefalse">B/S</button>
+                    </div>
+                </div>
+                <div class="setting-divider"></div>
+                <div class="setting-item">
+                    <label class="setting-label">// level</label>
+                    <div class="toggle-group" id="diff-group">
+                        <button class="toggle-btn active" data-diff="easy">Mudah</button>
+                        <button class="toggle-btn" data-diff="med">Sedang</button>
+                        <button class="toggle-btn" data-diff="hard">Sulit</button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="cta-btn" id="generate-btn" disabled>
+                <span class="cta-text">Generate Soal ✦</span>
+                <div class="cta-shimmer"></div>
+            </button>
+
+            <div class="features-row">
+                <div class="feature-chip"><span class="chip-dot green"></span>AI-Powered 🤖</div>
+                <div class="feature-chip"><span class="chip-dot blue"></span>All Language</div>
+                <div class="feature-chip"><span class="chip-dot purple"></span>100% Private</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SCREEN: LOADING / GENERATING ============ -->
+    <div class="screen" id="screen-loading">
+        <div class="loading-container">
+            <div class="orb-loader">
+                <div class="orb orb1"></div>
+                <div class="orb orb2"></div>
+                <div class="orb orb3"></div>
+            </div>
+            <h2 class="loading-title">Lagi bikin soal<span class="blink-cursor">_</span></h2>
+            <p class="loading-sub" id="loading-sub">Baca dulu dokumennya…</p>
+            <div class="loading-log" id="loading-log"></div>
+        </div>
+    </div>
+
+    <!-- ============ SCREEN: QUIZ ============ -->
+    <div class="screen" id="screen-quiz">
+        <div class="quiz-layout">
+            <!-- Sidebar -->
+            <aside class="quiz-sidebar glass-panel">
+                <div class="sidebar-logo">
+                    <span class="logo-name-sm">StudyPark</span>
+                    <span class="sidebar-tag">// quiz time!</span>
+                </div>
+                <div class="sidebar-meta">
+                    <div class="meta-row">
+                        <span class="meta-key">file</span>
+                        <span class="meta-val" id="sidebar-filename">—</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-key">soal</span>
+                        <span class="meta-val" id="sidebar-qcount">—</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-key">progres</span>
+                        <span class="meta-val" id="sidebar-progress">0 / 0</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-key">skor</span>
+                        <span class="meta-val accent" id="sidebar-score">0</span>
+                    </div>
+                </div>
+                <div class="progress-dots" id="progress-dots"></div>
+                <button class="restart-btn" id="restart-btn">↩ PDF Baru</button>
+            </aside>
+
+            <!-- Quiz Main -->
+            <main class="quiz-main">
+                <div class="qcard-wrap" id="qcard-wrap">
+                    <!-- Question cards injected here -->
+                </div>
+                <div class="quiz-nav">
+                    <button class="nav-btn" id="prev-btn" disabled>← Prev</button>
+                    <span class="nav-counter" id="nav-counter">1 / 10</span>
+                    <button class="nav-btn primary" id="next-btn">Next →</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ============ SCREEN: RESULTS ============ -->
+    <div class="screen" id="screen-results">
+        <div class="results-container">
+            <div class="results-header">
+                <div class="results-score-ring" id="score-ring">
+                    <svg viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8" />
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="url(#scoreGrad)" stroke-width="8"
+                            stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" id="score-ring-circle"
+                            transform="rotate(-90 60 60)" />
+                        <defs>
+                            <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop stop-color="#7DF3C8" />
+                                <stop offset="1" stop-color="#5B7FFF" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="score-center">
+                        <span class="score-pct" id="score-pct">0%</span>
+                        <span class="score-lbl">skor</span>
+                    </div>
+                </div>
+                <div class="results-text">
+                    <h2 class="results-title" id="results-title">Quiz Complete_</h2>
+                    <p class="results-sub" id="results-sub">—</p>
+                </div>
+            </div>
+
+            <div class="results-stats">
+                <div class="stat-box glass-card-sm">
+                    <span class="stat-val accent-green" id="stat-correct">0</span>
+                    <span class="stat-key">benar</span>
+                </div>
+                <div class="stat-box glass-card-sm">
+                    <span class="stat-val accent-red" id="stat-wrong">0</span>
+                    <span class="stat-key">salah</span>
+                </div>
+                <div class="stat-box glass-card-sm">
+                    <span class="stat-val accent-blue" id="stat-total">0</span>
+                    <span class="stat-key">total</span>
+                </div>
+            </div>
+
+            <div class="results-review" id="results-review"></div>
+
+            <div class="results-actions">
+                <button class="cta-btn secondary" id="retake-btn">↺ Retake</button>
+                <button class="cta-btn" id="new-pdf-btn">+ New PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="liquid.js"></script>
+</body>
+
+</html>
